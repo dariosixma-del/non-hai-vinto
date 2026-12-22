@@ -4,101 +4,186 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Il tuo premio!</title>
+<title>Scopri il tuo premio!</title>
+
 <style>
 * { box-sizing:border-box; }
+
 body {
   margin:0;
-  background:#080808;
+  min-height:100vh;
+  background:radial-gradient(circle,#292929,#050505);
   color:white;
   font-family:Arial,sans-serif;
-  min-height:100vh;
   display:flex;
   align-items:center;
   justify-content:center;
   text-align:center;
   overflow:hidden;
 }
-main { padding:25px; z-index:2; }
-h1 {
-  color:#ff3030;
-  font-size:clamp(42px,12vw,75px);
-  font-weight:900;
-  animation:zoom 1s ease-in-out infinite alternate;
-  text-shadow:0 0 25px red;
+
+main {
+  padding:25px;
+  width:100%;
+  max-width:550px;
+  z-index:2;
 }
-p { font-size:22px; }
+
+#intro, #result {
+  display:none;
+}
+
+#intro { display:block; }
+
+.gift {
+  font-size:100px;
+  animation:bounce 1.2s infinite;
+}
+
+h1 {
+  font-size:clamp(42px,11vw,68px);
+  font-weight:900;
+  color:#ff3030;
+  text-shadow:0 0 25px red;
+  animation:zoom .7s infinite alternate;
+}
+
+h2 {
+  font-size:25px;
+  color:#ffd600;
+}
+
 button {
   background:#ffd600;
   color:#111;
   border:0;
-  border-radius:14px;
-  padding:18px 28px;
-  font-size:19px;
+  border-radius:15px;
+  padding:20px 30px;
+  font-size:21px;
   font-weight:bold;
-  margin-top:20px;
   cursor:pointer;
+  margin-top:25px;
+  box-shadow:0 0 25px #ffd60066;
 }
-#extra { display:none; font-size:25px; color:#ffd600; }
+
+button:active { transform:scale(.94); }
+
+#loading {
+  display:none;
+  font-size:25px;
+  color:#ffd600;
+}
+
+#result h1 {
+  animation:zoom .4s infinite alternate;
+}
+
+#result p {
+  font-size:25px;
+  line-height:1.5;
+}
+
 @keyframes zoom {
   from { transform:scale(.92); }
   to { transform:scale(1.08); }
 }
+
+@keyframes bounce {
+  50% { transform:translateY(-15px) rotate(5deg); }
+}
+
 .confetti {
-  position:absolute;
+  position:fixed;
   top:-20px;
   width:10px;
   height:16px;
   animation:fall 3s linear forwards;
+  z-index:1;
 }
+
 @keyframes fall {
-  to { transform:translateY(110vh) rotate(720deg); }
+  to {
+    transform:translateY(110vh) rotate(720deg);
+  }
 }
 </style>
 </head>
+
 <body>
 <main>
-  <div style="font-size:65px">🎁</div>
+
+<div id="intro">
+  <div class="gift">🎁</div>
+  <h2>UN PREMIO TI ASPETTA!</h2>
+  <p>Hai avuto fortuna?</p>
+  <button onclick="scopri()">SCOPRI IL TUO PREMIO</button>
+</div>
+
+<div id="loading">
+  <div style="font-size:75px">🎰</div>
+  <h2>STIAMO VERIFICANDO...</h2>
+  <p>Incrocia le dita!</p>
+</div>
+
+<div id="result">
+  <div style="font-size:75px">😈</div>
   <h1>NON HAI VINTO!</h1>
-  <p>Ci avevi quasi creduto, eh?</p>
-  <button onclick="scherzo()">SCOPRI IL TUO PREMIO</button>
-  <div id="extra">
-    <p>😂 RITENTA SARAI PIÙ FORTUNATO!</p>
-    <p>🍀 La fortuna ti aspetta... forse!</p>
-  </div>
+  <p>😂 RITENTA SARAI PIÙ FORTUNATO!</p>
+  <p style="font-size:55px">🍀</p>
+  <button onclick="location.reload()">RIPROVA!</button>
+</div>
+
 </main>
 
 <script>
-function scherzo() {
-  document.getElementById("extra").style.display="block";
+function scopri() {
+  document.getElementById("intro").style.display="none";
+  document.getElementById("loading").style.display="block";
 
   const ctx = new (window.AudioContext || window.webkitAudioContext)();
-  const notes = [392,349,330,262];
 
-  notes.forEach((freq,i) => {
-    const osc=ctx.createOscillator();
-    const gain=ctx.createGain();
-    osc.type="sawtooth";
-    osc.frequency.value=freq;
-    gain.gain.setValueAtTime(0.12,ctx.currentTime+i*0.35);
-    gain.gain.exponentialRampToValueAtTime(
-      0.001,ctx.currentTime+i*0.35+0.32
-    );
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(ctx.currentTime+i*0.35);
-    osc.stop(ctx.currentTime+i*0.35+0.35);
-  });
+  setTimeout(() => {
+    document.getElementById("loading").style.display="none";
+    document.getElementById("result").style.display="block";
 
-  for(let i=0;i<70;i++){
-    const c=document.createElement("div");
-    c.className="confetti";
-    c.style.left=Math.random()*100+"vw";
-    c.style.background=["red","yellow","blue","lime","white"][i%5];
-    c.style.animationDelay=Math.random()*2+"s";
-    document.body.appendChild(c);
-  }
+    // Musichette buffa e triste
+    const notes = [523,494,440,392,330,262];
+
+    notes.forEach((freq,i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+
+      osc.type="triangle";
+      osc.frequency.value=freq;
+
+      gain.gain.setValueAtTime(0.16,ctx.currentTime+i*0.32);
+      gain.gain.exponentialRampToValueAtTime(
+        0.001,ctx.currentTime+i*0.32+0.29
+      );
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc.start(ctx.currentTime+i*0.32);
+      osc.stop(ctx.currentTime+i*0.32+0.3);
+    });
+
+    // Pioggia di coriandoli
+    for(let i=0;i<100;i++) {
+      const c=document.createElement("div");
+      c.className="confetti";
+      c.style.left=Math.random()*100+"vw";
+      c.style.background=
+        ["red","yellow","blue","lime","white"][i%5];
+      c.style.animationDelay=Math.random()*2+"s";
+      document.body.appendChild(c);
+
+      setTimeout(()=>c.remove(),5000);
+    }
+
+  },2500);
 }
 </script>
+
 </body>
 </html>
