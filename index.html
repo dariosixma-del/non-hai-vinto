@@ -1,0 +1,104 @@
+
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Il tuo premio!</title>
+<style>
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  background:#080808;
+  color:white;
+  font-family:Arial,sans-serif;
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  overflow:hidden;
+}
+main { padding:25px; z-index:2; }
+h1 {
+  color:#ff3030;
+  font-size:clamp(42px,12vw,75px);
+  font-weight:900;
+  animation:zoom 1s ease-in-out infinite alternate;
+  text-shadow:0 0 25px red;
+}
+p { font-size:22px; }
+button {
+  background:#ffd600;
+  color:#111;
+  border:0;
+  border-radius:14px;
+  padding:18px 28px;
+  font-size:19px;
+  font-weight:bold;
+  margin-top:20px;
+  cursor:pointer;
+}
+#extra { display:none; font-size:25px; color:#ffd600; }
+@keyframes zoom {
+  from { transform:scale(.92); }
+  to { transform:scale(1.08); }
+}
+.confetti {
+  position:absolute;
+  top:-20px;
+  width:10px;
+  height:16px;
+  animation:fall 3s linear forwards;
+}
+@keyframes fall {
+  to { transform:translateY(110vh) rotate(720deg); }
+}
+</style>
+</head>
+<body>
+<main>
+  <div style="font-size:65px">🎁</div>
+  <h1>NON HAI VINTO!</h1>
+  <p>Ci avevi quasi creduto, eh?</p>
+  <button onclick="scherzo()">SCOPRI IL TUO PREMIO</button>
+  <div id="extra">
+    <p>😂 RITENTA SARAI PIÙ FORTUNATO!</p>
+    <p>🍀 La fortuna ti aspetta... forse!</p>
+  </div>
+</main>
+
+<script>
+function scherzo() {
+  document.getElementById("extra").style.display="block";
+
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const notes = [392,349,330,262];
+
+  notes.forEach((freq,i) => {
+    const osc=ctx.createOscillator();
+    const gain=ctx.createGain();
+    osc.type="sawtooth";
+    osc.frequency.value=freq;
+    gain.gain.setValueAtTime(0.12,ctx.currentTime+i*0.35);
+    gain.gain.exponentialRampToValueAtTime(
+      0.001,ctx.currentTime+i*0.35+0.32
+    );
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(ctx.currentTime+i*0.35);
+    osc.stop(ctx.currentTime+i*0.35+0.35);
+  });
+
+  for(let i=0;i<70;i++){
+    const c=document.createElement("div");
+    c.className="confetti";
+    c.style.left=Math.random()*100+"vw";
+    c.style.background=["red","yellow","blue","lime","white"][i%5];
+    c.style.animationDelay=Math.random()*2+"s";
+    document.body.appendChild(c);
+  }
+}
+</script>
+</body>
+</html>
